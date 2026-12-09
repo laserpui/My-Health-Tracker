@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#E5FFFF">
+  <title>My Health Tracker</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip" href="#main">ข้ามไปเนื้อหา</a>
+<div id="shell" class="shell">
+    <aside class="glass sidebar">
+      <div class="brand"><span class="logo" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13l-8 8-8-8a5 5 0 0 1 8-6 5 5 0 0 1 8 6"/></svg></span><span>My Health<br><b>Tracker</b><small>สมุดสุขภาพส่วนตัว</small></span></div>
+      <nav id="nav" aria-label="เมนูหลัก"></nav>
+      <div class="sidebar-bottom"><span class="private-dot">ข้อมูลส่วนตัว</span></div>
+    </aside>
+    <div class="content">
+      <header class="topbar"><span id="sync" class="muted small"></span><button id="refresh" type="button" class="secondary"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7v5h-5 M4 17v-5h5 M5 8a8 8 0 0 1 13-3l2 2 M19 16a8 8 0 0 1-13 3l-2-2"/></svg>รีเฟรชข้อมูล</button></header>
+      <p id="connectionStatus" class="callout small" role="status" aria-live="polite">กำลังโหลดข้อมูลจาก Google Sheets…</p>
+      <div id="pendingBanner" class="warning" role="status" hidden><p id="pendingMessage"></p><button id="retryWrite" type="button">ลองคำขอเดิมอีกครั้ง</button></div>
+      <main id="main" class="stack" tabindex="-1"></main>
+      <footer>ข้อมูลนี้ใช้ติดตามและปรึกษาแพทย์ ไม่ใช้วินิจฉัยโรคหรือปรับยาเอง</footer>
+    </div>
+  </div>
+  <dialog id="ui-lock" closedby="none" aria-labelledby="ui-lock-title" aria-describedby="ui-lock-description">
+    <div class="auth-symbol" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3 M12 14v3"/></svg></div>
+    <h2 id="ui-lock-title">รหัสเข้าใช้งาน</h2><p id="ui-lock-description" class="muted small">กรอกรหัสผ่านเพื่อเปิดหน้าทำงาน</p>
+    <form id="ui-lock-form"><label>รหัสผ่าน<input id="ui-password" type="password" autocomplete="current-password" required maxlength="128" autofocus></label><p id="ui-lock-error" class="error" role="alert"></p><button type="submit">ยืนยันรหัสผ่าน</button></form>
+  </dialog>
+  <dialog id="edit" aria-labelledby="edit-title"></dialog>
+  <dialog id="confirm" aria-labelledby="confirm-title"><h2 id="confirm-title"></h2><p id="confirm-message"></p><div class="row"><button id="confirm-no" class="secondary" type="button" autofocus>ยกเลิก</button><button id="confirm-yes" type="button">ยืนยัน</button></div></dialog>
+  <div id="notice" role="status" aria-live="polite" aria-atomic="true" hidden></div>
+  <script src="app.js"></script>
+</body>
+</html>
