@@ -1,5 +1,7 @@
 <script>
 'use strict';
+// Public deployment address only. Password and health data are sent in POST bodies, never URLs.
+const API_CONFIG=Object.freeze({url:'https://script.google.com/macros/s/AKfycbw3d9_XgeOZijR4fhpDeyruQQFlEEZjEU7ahyK2E4LkbOxrkIBhkEL1RtNM29l_DxrwpQ/exec',timeoutMs:30000});
 const $=id=>document.getElementById(id),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const NAMES={BloodPressure:'ความดันโลหิต',BloodGlucose:'น้ำตาลในเลือด',BodyWeight:'น้ำหนักและ BMI'};
 const LABELS={Morning:'เช้า',Evening:'เย็น',Other:'อื่น ๆ',Fasting:'อดอาหาร',BeforeMeal:'ก่อนอาหาร',AfterMeal2h:'หลังอาหาร (นัดหมาย 2 ชม.)',Bedtime:'ก่อนนอน',Random:'สุ่มตรวจ'};
@@ -36,7 +38,30 @@ function targetFor(t,rs){if(t==='Fasting')return numeric(data.settings.values.fa
 function notice(m){clearTimeout(noticeTimer);$('notice').textContent=m;$('notice').hidden=false;noticeTimer=setTimeout(()=>$('notice').hidden=true,8500);}
 function ask(title,message,danger=false){return new Promise(resolve=>{const d=$('confirm'),previous=document.activeElement;$('confirm-title').textContent=title;$('confirm-message').textContent=message;$('confirm-yes').className=danger?'danger':'';let settled=false;function finish(v){if(settled)return;settled=true;d.close();previous?.focus();resolve(v);}d.oncancel=e=>{e.preventDefault();finish(false);};$('confirm-no').onclick=()=>finish(false);$('confirm-yes').onclick=()=>finish(true);d.showModal();});}
 class ApiError extends Error{constructor(code,message){super(message);this.code=code;}}
-async function api(req){req={...req,password:uiPassword};const runner=window.google?.script?.run;if(!runner)throw new ApiError('OFFLINE','ไฟล์ในเครื่องเชื่อมต่อ Google Sheets ส่วนตัวไม่ได้ กรุณาใช้งานผ่าน Google Apps Script Web App ที่ติดตั้งตาม README');return new Promise((resolve,reject)=>{let done=false;const timer=setTimeout(()=>finish(new ApiError('UNCONFIRMED','ยังไม่ได้รับคำตอบ ข้อมูลอาจบันทึกแล้ว')),30000);function finish(e,r){if(done)return;done=true;clearTimeout(timer);e?reject(e):resolve(r);}runner.withSuccessHandler(r=>{if(!r||typeof r.ok!=='boolean'||r.requestId!==(req.requestId||null))return finish(new ApiError('UNCONFIRMED','คำตอบไม่ครบถ้วน กรุณาลองคำขอเดิม'));if(!r.ok){if(r.error?.code==='UNAUTHORIZED')closeData();return finish(new ApiError(r.error?.code||'UNCONFIRMED',r.error?.message||'ยังยืนยันผลไม่ได้'));}finish(null,r.data);}).withFailureHandler(()=>finish(new ApiError('UNCONFIRMED','เชื่อมต่อไม่สำเร็จ ข้อมูลอาจบันทึกแล้ว'))).appRequest(JSON.stringify(req));});}
+async function api(req){
+ const envelope={...req,password:uiPassword},raw=JSON.stringify(envelope),runner=window.google?.script?.run;
+ let response;
+ if(runner){
+  response=await new Promise((resolve,reject)=>{
+   let settled=false;const timer=setTimeout(()=>finish(new ApiError('UNCONFIRMED','ยังไม่ได้รับคำตอบ ข้อมูลอาจบันทึกแล้ว')),API_CONFIG.timeoutMs);
+   function finish(error,value){if(settled)return;settled=true;clearTimeout(timer);error?reject(error):resolve(value);}
+   runner.withSuccessHandler(value=>finish(null,value)).withFailureHandler(()=>finish(new ApiError('UNCONFIRMED','เชื่อมต่อไม่สำเร็จ ข้อมูลอาจบันทึกแล้ว'))).appRequest(raw);
+  });
+ }else{
+  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),API_CONFIG.timeoutMs);
+  try{
+   const result=await fetch(API_CONFIG.url,{method:'POST',mode:'cors',credentials:'omit',redirect:'follow',cache:'no-store',headers:{'Content-Type':'text/plain;charset=utf-8'},body:raw,signal:controller.signal});
+   if(result.type==='opaque'||!result.ok)throw new ApiError('UNCONFIRMED','อ่านคำตอบจาก Apps Script ไม่สำเร็จ กรุณาตรวจ deployment และลองคำขอเดิม');
+   try{response=await result.json();}catch{throw new ApiError('UNCONFIRMED','คำตอบไม่ใช่ข้อมูล API กรุณาอัปเดต Code.gs และ Deploy New version โดยตั้งสิทธิ์ Web App เป็น Anyone');}
+  }catch(error){
+   if(error instanceof ApiError)throw error;
+   throw new ApiError('UNCONFIRMED',error.name==='AbortError'?'หมดเวลารอคำตอบ ข้อมูลอาจบันทึกแล้ว โปรดลองคำขอเดิม':'ติดต่อ Apps Script ไม่สำเร็จ กรุณาตรวจอินเทอร์เน็ต URL และสิทธิ์ Web App แล้วลองคำขอเดิม');
+  }finally{clearTimeout(timer);}
+ }
+ if(!response||typeof response.ok!=='boolean'||response.requestId!==(req.requestId||null))throw new ApiError('UNCONFIRMED','คำตอบ API ไม่ครบหรือเป็นรุ่นเก่า กรุณาอัปเดต Code.gs และ Deploy New version');
+ if(!response.ok){if(response.error?.code==='UNAUTHORIZED')closeData();throw new ApiError(response.error?.code||'UNCONFIRMED',response.error?.message||'ยังยืนยันผลไม่ได้');}
+ return response.data;
+}
 async function fetchData(){const token=generation,next=await api({action:'list',payload:{}});if(token!==generation)return false;data=next;loaded=true;connectionMessage='';syncLabel();return true;}
 function syncLabel(){$('sync').textContent=loading?'กำลังโหลดข้อมูล…':data.syncedAt?`ซิงก์ล่าสุด ${displayStamp(data.syncedAt)} · เวลาไทย`:'ยังไม่ได้โหลดข้อมูลจาก Google Sheets';$('connectionStatus').hidden=!connectionMessage;$('connectionStatus').textContent=connectionMessage;}
 async function refresh(){if(!uiUnlocked){showUiLock();return;}if(pending)return notice('โปรดยืนยันผลคำขอที่ค้างอยู่ก่อนรีเฟรช');if(loading)return;const b=$('refresh');loading=true;b.classList.add('spinner');connectionMessage='กำลังโหลดข้อมูลจาก Google Sheets…';syncLabel();lockUI(false);try{if(await fetchData()){if((page!=='Record'&&page!=='Settings'&&page!=='QuickRecord'&&!$('edit').open)||!$('main').querySelector('form'))render();else lockUI(false);}}catch(e){connectionMessage=e.message+(loaded?' · กำลังแสดงข้อมูลจากการซิงก์ครั้งก่อน':'');if(!loaded)render();}finally{loading=false;b.classList.remove('spinner');syncLabel();lockUI(!!pending);}}
@@ -213,13 +238,6 @@ $('ui-lock-form').addEventListener('submit',async e=>{
   uiPassword='';uiUnlocked=false;$('ui-lock-error').textContent=error.message;$('ui-password').focus();$('ui-password').select();
  }finally{button.disabled=false;button.classList.remove('spinner');}
 });
-// Outside Apps Script, use the existing hosted app; do not transmit credentials or health data in the URL.
-const HOSTED_APP_URL='https://script.google.com/macros/s/AKfycbw3d9_XgeOZijR4fhpDeyruQQFlEEZjEU7ahyK2E4LkbOxrkIBhkEL1RtNM29l_DxrwpQ/exec';
-function redirectToHostedApp(){
- const host=window.location.hostname;
- const inAppsScript=!!window.google?.script?.run||host==='script.google.com'||host==='googleusercontent.com'||host.endsWith('.googleusercontent.com');
- if(inAppsScript)return false;
- window.location.replace(HOSTED_APP_URL);return true;
-}
-if(!redirectToHostedApp()){render();showUiLock();}
+// Work directly on GitHub Pages (HTTP API) or Apps Script (native RPC).
+render();showUiLock();
 </script>

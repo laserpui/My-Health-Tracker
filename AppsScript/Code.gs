@@ -155,6 +155,10 @@ function include_(name){
  if(!html.startsWith('<'+tag+'>')||!html.endsWith('</'+tag+'>'))fail_('HTML_FORMAT_'+name.toUpperCase(),'รูปแบบ '+name+'.html ไม่ถูกต้อง ให้คัดลอกทั้งไฟล์จากโฟลเดอร์ AppsScript รวมแท็กเปิดและปิด '+tag);
  return html;
 }
-function doPost(){return ContentService.createTextOutput(JSON.stringify({ok:false,error:{code:'UNAUTHORIZED',message:'ใช้ Web App และ server RPC พร้อมรหัสผ่านเท่านั้น'}})).setMimeType(ContentService.MimeType.JSON);}
+/** Cross-origin frontend transport. Same password, validation, lock and idempotency as native RPC. */
+function doPost(event){
+ const result=appRequest(event&&event.postData?event.postData.contents:'');
+ return ContentService.createTextOutput(JSON.stringify(result)).setMimeType(ContentService.MimeType.JSON);
+}
 
 
