@@ -11,7 +11,7 @@
   <a class="skip" href="#main">ข้ามไปเนื้อหา</a>
 <div id="shell" class="shell">
     <aside class="glass sidebar">
-      <div class="brand"><span class="logo" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13l-8 8-8-8a5 5 0 0 1 8-6 5 5 0 0 1 8 6"/></svg></span><span>My Health<br><b>Tracker</b><small>สมุดสุขภาพส่วนตัว</small></span></div>
+      <div class="brand"><span class="logo" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13l-8 8-8-8a5 5 0 0 1 8-6 5 5 0 0 1 8 6"/></svg></span><span>My Health<br><b>Tracker</b></span></div>
       <nav id="nav" aria-label="เมนูหลัก"></nav>
       <div class="sidebar-bottom"><span class="private-dot">ข้อมูลส่วนตัว</span></div>
     </aside>
@@ -20,12 +20,12 @@
       <p id="connectionStatus" class="callout small" role="status" aria-live="polite">กำลังโหลดข้อมูลจาก Google Sheets…</p>
       <div id="pendingBanner" class="warning" role="status" hidden><p id="pendingMessage"></p><button id="retryWrite" type="button">ลองคำขอเดิมอีกครั้ง</button></div>
       <main id="main" class="stack" tabindex="-1"></main>
-      <footer>ข้อมูลนี้ใช้ติดตามและปรึกษาแพทย์ ไม่ใช้วินิจฉัยโรคหรือปรับยาเอง</footer>
+      <footer>ข้อมูลสำหรับปรึกษาแพทย์ ไม่ใช้วินิจฉัยหรือปรับยา</footer>
     </div>
   </div>
-  <dialog id="ui-lock" closedby="none" aria-labelledby="ui-lock-title" aria-describedby="ui-lock-description">
+  <dialog id="ui-lock" closedby="none" aria-labelledby="ui-lock-title">
     <div class="auth-symbol" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3 M12 14v3"/></svg></div>
-    <h2 id="ui-lock-title">รหัสเข้าใช้งาน</h2><p id="ui-lock-description" class="muted small">กรอกรหัสผ่านเพื่อเปิดหน้าทำงาน</p>
+    <h2 id="ui-lock-title">รหัสเข้าใช้งาน</h2>
     <form id="ui-lock-form"><label>รหัสผ่าน<input id="ui-password" type="password" autocomplete="current-password" required maxlength="128" autofocus></label><p id="ui-lock-error" class="error" role="alert"></p><button type="submit">ยืนยันรหัสผ่าน</button></form>
   </dialog>
   <dialog id="edit" aria-labelledby="edit-title"></dialog>
