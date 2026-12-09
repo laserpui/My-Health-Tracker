@@ -213,5 +213,13 @@ $('ui-lock-form').addEventListener('submit',async e=>{
   uiPassword='';uiUnlocked=false;$('ui-lock-error').textContent=error.message;$('ui-password').focus();$('ui-password').select();
  }finally{button.disabled=false;button.classList.remove('spinner');}
 });
-render();showUiLock();
+// Outside Apps Script, use the existing hosted app; do not transmit credentials or health data in the URL.
+const HOSTED_APP_URL='https://script.google.com/macros/s/AKfycbw3d9_XgeOZijR4fhpDeyruQQFlEEZjEU7ahyK2E4LkbOxrkIBhkEL1RtNM29l_DxrwpQ/exec';
+function redirectToHostedApp(){
+ const host=window.location.hostname;
+ const inAppsScript=!!window.google?.script?.run||host==='script.google.com'||host==='googleusercontent.com'||host.endsWith('.googleusercontent.com');
+ if(inAppsScript)return false;
+ window.location.replace(HOSTED_APP_URL);return true;
+}
+if(!redirectToHostedApp()){render();showUiLock();}
 </script>

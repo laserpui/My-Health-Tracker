@@ -23,7 +23,7 @@
 
 แก้ไฟล์ในเครื่องแล้ว แต่ยังไม่ได้แก้ deployment หรือข้อมูล Google Sheets จริง เครื่องมือที่เชื่อมต่อในแชตไม่มีความสามารถอัปเดตโปรเจกต์ Apps Script โดยตรง ผู้ใช้ยืนยัน Spreadsheet ID `1yZPBblfKjWT1OUmtF4QEju9L7f6qKXwiUJsoHBeiB5I` และใส่ไว้ใน Code.gs ทั้งสองชุดแล้ว หากบน Apps Script เปลี่ยน ID ภายหลังให้รักษาค่าที่ใช้งานจริงเมื่ออัปเดต
 
-GitHub ใช้เก็บ source ได้ แต่การเปิด index.html ผ่าน GitHub Pages ยังไม่ใช่หน้าใช้งานที่เชื่อม GAS เพราะรุ่นนี้ใช้ google.script.run ซึ่งทำงานใน GAS Web App ไม่ได้เพิ่ม public GET API, JSONP หรือ no-cors workaround
+GitHub ใช้เก็บ source และเป็นลิงก์เริ่มใช้งานได้ เมื่อเปิดจาก GitHub Pages หรือไฟล์ในเครื่อง app.js จะส่งต่ออัตโนมัติไป URL Apps Script /exec ที่ผู้ใช้ให้ไว้ โดยไม่สร้าง Landing Page หรือส่งรหัส/ข้อมูลสุขภาพใน URL แถบที่อยู่จะเปลี่ยนเป็น Apps Script และการกรอกรหัส/ใช้ข้อมูลจริงเกิดที่ Apps Script ไม่ใช่การย้าย backend ไป GitHub Pages ไม่ได้เพิ่ม public GET API, JSONP หรือ no-cors workaround
 
 ## โครงสร้าง Google Sheets
 
@@ -135,7 +135,7 @@ LockService, expectedVersion/UpdatedAt, UUID, การคำนวณ server, w
 - HTML_FILE_INDEX/STYLE/APP: อ่านชื่อไฟล์ที่โหลดไม่ได้ แล้วสร้างชนิด HTML ด้วยชื่อนั้นและวางไฟล์จาก AppsScript ให้ครบ
 - HTML_FORMAT_STYLE/APP: ใช้ไฟล์ HTML ที่เตรียมไว้แล้วทั้งไฟล์ รวมแท็กครอบ ไม่ใช้ CSS/JS แบบดิบ
 - HTML_TEMPLATE: ตรวจ index.html ให้เป็นรุ่นเดียวกัน
-- ไฟล์ในเครื่องเชื่อมต่อไม่ได้: เปิด GAS Web App ไม่ใช่ index.html จากเครื่องหรือ GitHub Pages
+- ยังเห็นข้อความไฟล์ในเครื่องเชื่อมต่อไม่ได้: ใช้ app.js รุ่นล่าสุดที่ส่งต่อไป Apps Script อัตโนมัติ และรีเฟรชเพื่อล้างไฟล์เก่าใน browser cache หรือลองเปิด URL /exec โดยตรง
 
 ## ดูแลและอัปเดต
 
@@ -148,3 +148,11 @@ LockService, expectedVersion/UpdatedAt, UUID, การคำนวณ server, w
 โฟลเดอร์ AppsScript มี Code.gs, index.html, style.html, app.html ที่เตรียมแท็ก HTML ครบแล้ว เป็นสำเนาสำหรับติดตั้ง ไม่ใช่ source หลัก เมื่อต้องปรับ UI/logic ให้แก้ไฟล์ต้นฉบับที่โฟลเดอร์หลักแล้วสร้างสำเนาชุดนี้ใหม่ก่อน deploy รักษา Spreadsheet ID ที่ตั้งไว้จริงเสมอ ชุดนี้ใส่ Spreadsheet ID ที่ผู้ใช้ยืนยันแล้ว
 
 คำแนะนำเดิมให้วาง CSS/JS แบบดิบถูกแทนที่ด้วยไฟล์ HTML snippets ที่มี style/script ครอบ ตาม [Google HTML Service best practices](https://developers.google.com/apps-script/guides/html/best-practices) ไม่สามารถสรุปจากภาพเดิมได้ว่าไฟล์ขาดหรือไฟล์ parse ไม่ผ่าน จึงเพิ่ม error รายชื่อไฟล์โดยไม่แสดง stack trace หรือข้อมูลส่วนตัว
+
+## เปิดผ่าน GitHub หรือไฟล์ในเครื่อง
+
+อัปโหลด index.html, style.css, app.js รุ่นล่าสุดที่ root ของ GitHub Pages แล้วเปิดหน้าเว็บ ระบบส่งต่อไป Apps Script URL ที่ตั้งไว้ใน HOSTED_APP_URL อัตโนมัติ ไม่มีหน้ากลาง ไม่แสดงช่องรหัสบนหน้าที่ไม่มี google.script.run และไม่ส่ง path/query/hash/รหัสของหน้าต้นทางไปปลายทาง หากสร้าง deployment URL ใหม่ให้แก้ HOSTED_APP_URL ใน app.js และ sync AppsScript/app.html ใหม่
+
+ชุดนี้แก้ source ภายในเครื่อง ไม่ได้อัปโหลด GitHub หรือ Deploy GAS ให้อัตโนมัติ ฟีเจอร์ใหม่จะใช้จริงได้เมื่ออัปเดต HTML app/style บน Apps Script และ Deploy New version ตามคู่มือเดิม
+
+ตรวจการส่งต่อเพิ่มผ่าน 7 startup cases และ Chrome จริง โดย intercept คำขอปลายทางก่อนออกเครือข่าย ยืนยันว่าไม่ได้ส่งคำขอไปข้อมูลจริง ไม่มีรหัสใน query และเมื่ออยู่ใน GAS ไม่วน redirect ชุด regression เดิม 42 กรณีและ responsive 21 จุดยังผ่าน
