@@ -83,8 +83,9 @@ async function retryWrite(){
 }
 function render(){
  $('main').dataset.view=page;
- $('nav').innerHTML=Object.entries(MENUS).map(([k,[i,l]])=>`<button type="button" data-page="${k}" ${k===page?'class="active" aria-current="page"':''}>${icon(i)}${l}</button>`).join('');
- $('nav').querySelectorAll('button').forEach(b=>b.onclick=()=>{page=b.dataset.page;render();$('main').focus();});
+ document.title=MENUS[page][1]+' · My Health Tracker';
+ $('nav').innerHTML=Object.entries(MENUS).map(([k,[i,l]])=>`<button type="button" data-page="${k}" ${k===page?'class="active" aria-current="page"':''}>${icon(i)}<span>${l}</span></button>`).join('');
+ $('nav').querySelectorAll('button').forEach(b=>b.onclick=()=>{page=b.dataset.page;render();$('main').focus();window.scrollTo({top:0,behavior:'instant'});});
  $('main').innerHTML=`<header class="page-heading"><h1>${MENUS[page][1]}</h1></header>`;
  if(!loaded&&page!=='Dashboard')append('<section class="glass"><p>ข้อมูลจาก Google Sheets ยังไม่พร้อมใช้งาน สถานะการเชื่อมต่อแสดงอยู่ด้านบน</p></section>');else ({Dashboard:dashboard,QuickRecord:quickRecordPage,Record:recordPage,History:historyPage,Analytics:analyticsPage,Report:reportPage,Settings:settingsPage}[page])();syncLabel();lockUI(!!pending);
 }
@@ -114,7 +115,7 @@ function bindForm(form,old=null){const kind=form.dataset.kind,controls=form.elem
  function update(){if(kind==='BloodGlucose'){const type=controls.Type.value;form.querySelector('[data-fasting]').hidden=type!=='Fasting';form.querySelector('[data-meal]').hidden=type!=='AfterMeal2h';controls.MealStartTime.disabled=type!=='AfterMeal2h';}try{const v=validate(kind,values());form.querySelector('[data-calc]').textContent=v.calculated;form.querySelector('[data-warnings]').textContent=v.warnings.join('\n\n');form.querySelector('[data-warnings]').hidden=!v.warnings.length;}catch{form.querySelector('[data-calc]').textContent='';form.querySelector('[data-warnings]').hidden=true;}}
  form.addEventListener('input',update);update();form.onsubmit=async e=>{e.preventDefault();if(pending)return;form.querySelector('[data-error]').textContent='';try{const record=values();if(kind==='BloodGlucose'&&record.Type!=='AfterMeal2h')record.MealStartTime='';const v=validate(kind,record);if(v.warnings.length&&!await ask('ตรวจสอบก่อนบันทึก',v.warnings.join('\n\n')+'\n\nยืนยันว่าตรวจสอบค่าที่วัดและต้องการบันทึก?'))return;await submitWrite(old?'update':'create',{kind,record,confirmed:v.warnings.length>0,...(old?{id:old.ID,expectedVersion:old.UpdatedAt}:{})},form,()=>{if(old)$('edit').close();else{form.reset();update();}});}catch(e){form.querySelector('[data-error]').textContent=e.message;notice(e.message);}};
 }
-function recordPage(){append(`<div class="tabs" role="tablist" aria-label="ประเภทบันทึก">${Object.entries(NAMES).map(([k,l])=>`<button type="button" role="tab" aria-selected="${k===recordKind}" data-kind="${k}" aria-controls="record-panel" id="tab-${k}">${l}</button>`).join('')}</div><section id="record-panel" class="glass stack" role="tabpanel" aria-labelledby="tab-${recordKind}"><h2>${NAMES[recordKind]}</h2>${guidance(recordKind)}${formHTML(recordKind)}</section>`);
+function recordPage(){append(`<div class="tabs" role="tablist" aria-label="ประเภทบันทึก">${Object.entries(NAMES).map(([k,l])=>`<button type="button" role="tab" aria-selected="${k===recordKind}" tabindex="${k===recordKind?0:-1}" data-kind="${k}" aria-controls="record-panel" id="tab-${k}">${l}</button>`).join('')}</div><section id="record-panel" class="glass stack" role="tabpanel" aria-labelledby="tab-${recordKind}"><h2>${NAMES[recordKind]}</h2>${guidance(recordKind)}${formHTML(recordKind)}</section>`);
  $('main').querySelectorAll('[role=tab]').forEach(b=>{b.onclick=()=>{recordKind=b.dataset.kind;render();$('tab-'+recordKind).focus();};b.onkeydown=e=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;e.preventDefault();const ks=Object.keys(NAMES),i=ks.indexOf(recordKind);recordKind=ks[e.key==='Home'?0:e.key==='End'?2:(i+(e.key==='ArrowRight'?1:2))%3];render();$('tab-'+recordKind).focus();};});bindForm($('main').querySelector('form'));
 }
 function recordSummary(k,r){if(k==='BloodPressure')return `${fmt(r.AvgSYS,0)}/${fmt(r.AvgDIA,0)} mmHg · ${fmt(r.AvgPulse,0)} bpm · ${LABELS[r.Period]} · ${r.SYS2==null?'วัดครั้งเดียว':'เฉลี่ยสองครั้ง'}`;if(k==='BloodGlucose')return `${fmt(r.Glucose)} mg/dL · ${glucoseContext(r)}`;return `${fmt(r.Weight,2)} kg · ส่วนสูง ${fmt(r.Height,1)} cm · BMI ${fmt(r.BMI,2)} (${bmiLabel(r.BMI)})`;}
@@ -282,7 +283,9 @@ function closeData(){dashboardState=defaultDashboardState();quickBatch=null;uiUn
 window.addEventListener('beforeunload',e=>{if(pending){e.preventDefault();e.returnValue='';}});
 window.addEventListener('pagehide',closeData);
 window.addEventListener('pageshow',e=>{if(e.persisted)showUiLock();});
+$('toggle-password').onclick=()=>{const input=$('ui-password'),show=input.type==='password';input.type=show?'text':'password';$('toggle-password').setAttribute('aria-pressed',String(show));$('toggle-password').textContent=show?'ซ่อนรหัสผ่าน':'แสดงรหัสผ่าน';};
 function showUiLock(){
+ $('ui-password').type='password';$('toggle-password').setAttribute('aria-pressed','false');$('toggle-password').textContent='แสดงรหัสผ่าน';
  const dialog=$('ui-lock');$('ui-lock-error').textContent='';$('ui-password').value='';
  if(!dialog.open)dialog.showModal();
 }
@@ -301,4 +304,5 @@ $('ui-lock-form').addEventListener('submit',async e=>{
 });
 // Work directly on GitHub Pages (HTTP API) or Apps Script (native RPC).
 render();showUiLock();
+
 </script>

@@ -6,10 +6,10 @@
 
 ## สถานะจริง
 
-- ปรับ source ในเครื่องครบแล้ว ยังไม่ได้อัปโหลด GitHub หรือ Deploy Apps Script ให้ผู้ใช้
+- รุ่น UX/UI วันที่ 11 ธันวาคม 2026: ปรับการจัดวาง เมนู ฟอร์ม และ responsive โดยไม่เปลี่ยน backend หรือ schema; ดูรายละเอียดการตรวจใน UX_UI_VERIFICATION.md
 - Spreadsheet ID ที่ผู้ใช้ยืนยันแล้ว: 1yZPBblfKjWT1OUmtF4QEju9L7f6qKXwiUJsoHBeiB5I คงไว้ใน Code.gs ทั้งสองชุด ไม่มีการแก้ข้อมูลจริง
 - ทดสอบ Chrome จาก origin localhost เรียก deployment URL จริงด้วย POST probe ที่ไม่มีรหัสและไม่มีคำสั่งข้อมูล อ่าน CORS response ได้ HTTP 200 ผ่าน redirect ไป script.googleusercontent.com โดยตอบปฏิเสธสิทธิ์ ไม่มีการอ่านหรือเขียนข้อมูลสุขภาพ
-- deployment ปัจจุบันที่ตรวจยังตอบ doPost แบบเก่า จึงต้อง Deploy Code.gs รุ่นใหม่นี้ก่อน จึงจะใช้งานข้อมูลผ่าน GitHub ได้ **ยังไม่ได้ทดสอบ CRUD จริงบน deployment รุ่นใหม่**
+- ตรวจวันที่ 11 ธันวาคม 2026: GitHub Pages เดิมยืนยันรหัสผ่านและโหลด Dashboard จาก Apps Script API ได้แล้ว การทดสอบรอบ UX/UI อ่านข้อมูลจริงเท่านั้น; create/update/delete/saveSettings ทดสอบด้วย backend จำลอง ไม่แก้ข้อมูลสุขภาพจริง
 
 ## ไฟล์ที่จะอัปโหลด GitHub
 
