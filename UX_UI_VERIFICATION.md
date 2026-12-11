@@ -28,4 +28,4 @@ All create/update/delete/saveSettings checks used an intercepted mock backend. R
 
 ## Production verification
 
-The existing GitHub Pages URL successfully accepted the current password and loaded the real Dashboard through the existing Apps Script POST API before release. Post-release checks are recorded in the release handoff after the Pages build has completed.
+The existing GitHub Pages URL successfully accepted the current password and loaded the real Dashboard through the existing Apps Script POST API before release. Release f7afc5b: Pages workflow 48701083496 completed successfully. The deployed CSS/JS matched the tested source exactly. Production sign-in, real Sheets loading, all seven pages at 390/768/1440 px, refresh and opening/cancelling a delete dialog passed. No JavaScript runtime errors were observed. A browser request guard permitted only list actions during production verification; no real write actions were issued.
