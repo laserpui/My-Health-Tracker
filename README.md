@@ -6,7 +6,7 @@
 
 ## สถานะจริง
 
-- รุ่น UX/UI วันที่ 11 ธันวาคม 2026: ปรับการจัดวาง เมนู ฟอร์ม และ responsive โดยไม่เปลี่ยน backend หรือ schema; ดูรายละเอียดการตรวจใน UX_UI_VERIFICATION.md
+- รุ่น Interactive Dashboard Motion Graphics วันที่ 15 ธันวาคม 2026: สรุปข้อมูลตามบริบท ตารางค่าเฉลี่ยรายวัน และ Motion ที่หยุดได้; ดูการเปลี่ยนแปลงและผลทดสอบใน MOTION_DASHBOARD_VERIFICATION.md ส่วนผลตรวจรุ่น 11 ธันวาคมเก็บใน UX_UI_VERIFICATION.md
 - Spreadsheet ID ที่ผู้ใช้ยืนยันแล้ว: 1yZPBblfKjWT1OUmtF4QEju9L7f6qKXwiUJsoHBeiB5I คงไว้ใน Code.gs ทั้งสองชุด ไม่มีการแก้ข้อมูลจริง
 - ทดสอบ Chrome จาก origin localhost เรียก deployment URL จริงด้วย POST probe ที่ไม่มีรหัสและไม่มีคำสั่งข้อมูล อ่าน CORS response ได้ HTTP 200 ผ่าน redirect ไป script.googleusercontent.com โดยตอบปฏิเสธสิทธิ์ ไม่มีการอ่านหรือเขียนข้อมูลสุขภาพ
 - ตรวจวันที่ 11 ธันวาคม 2026: GitHub Pages เดิมยืนยันรหัสผ่านและโหลด Dashboard จาก Apps Script API ได้แล้ว การทดสอบรอบ UX/UI อ่านข้อมูลจริงเท่านั้น; create/update/delete/saveSettings ทดสอบด้วย backend จำลอง ไม่แก้ข้อมูลสุขภาพจริง
@@ -182,3 +182,12 @@ Source หลักอยู่ที่โฟลเดอร์หลัก โ
 - CDC: https://www.cdc.gov/diabetes/treatment/
 
 อัปโหลด app.js ไป GitHub เท่านั้นสำหรับรอบนี้; หากใช้หน้า /exec สำรอง ให้อัปเดต app HTML ด้วย AppsScript/app.html แล้ว Deploy New version ไม่ต้องแก้ Code.gs
+
+
+## Interactive Dashboard Motion Graphics — 15 ธันวาคม 2026
+
+เพิ่มการเคลื่อนไหวแบบจบในตัวของการ์ด กราฟ SVG และวงแหวนเมื่อเปลี่ยนมุมมอง ตัวเลขแสดงค่าจริงทันที ไม่วิ่งผ่านค่าระหว่างทาง ไม่มีเอฟเฟกต์วนซ้ำ ปุ่ม “ลดการเคลื่อนไหว” และการตั้งค่าของระบบปฏิบัติการหยุด Motion ได้ บันทึกเฉพาะตัวเลือก Motion ในเบราว์เซอร์ ไม่บันทึกรหัสหรือข้อมูลสุขภาพ
+
+สรุปค่าเฉลี่ย ต่ำสุด สูงสุด และจำนวนวันที่มีค่าที่วัดตามช่วง/บริบทปัจจุบัน เปิด “ข้อมูลรายวันในกราฟ” เพื่อดูตารางค่าเฉลี่ยรายวันแล้วเลือกวันไปยังรายละเอียดได้ กราฟยังเว้นวันที่ไม่มีข้อมูลและแยกชนิดน้ำตาลตามเดิม
+
+ชุดทดสอบที่ทำซ้ำได้: ต้องมี Node.js และ Google Chrome จากนั้น `npm ci` และ `npm run test:motion` ชุดทดสอบใช้ API จำลองทั้งหมด ภาพและผลตรวจถูกเก็บใน TEMP/health-motion-results ไม่เข้าถึงข้อมูลจริงและไม่เป็น dependency ของหน้าเว็บ GitHub Pages

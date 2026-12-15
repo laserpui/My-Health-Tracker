@@ -1,0 +1,11 @@
+{
+  "name": "my-health-tracker",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "test:motion": "node tests/dashboard-motion.cjs"
+  },
+  "devDependencies": {
+    "playwright": "1.66.0"
+  }
+}

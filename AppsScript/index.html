@@ -16,7 +16,7 @@
       <div class="sidebar-bottom"><span class="private-dot">ข้อมูลส่วนตัว</span></div>
     </aside>
     <div class="content">
-      <header class="topbar"><span id="sync" class="muted small"></span><button id="refresh" type="button" class="secondary"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7v5h-5 M4 17v-5h5 M5 8a8 8 0 0 1 13-3l2 2 M19 16a8 8 0 0 1-13 3l-2-2"/></svg>รีเฟรชข้อมูล</button></header>
+      <header class="topbar"><span id="sync" class="muted small"></span><div class="topbar-actions"><button id="motion-toggle" type="button" class="secondary motion-control" aria-pressed="false"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M8 5v14 M16 5v14"/></svg><span>ลดการเคลื่อนไหว</span></button><button id="refresh" type="button" class="secondary"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7v5h-5 M4 17v-5h5 M5 8a8 8 0 0 1 13-3l2 2 M19 16a8 8 0 0 1-13 3l-2-2"/></svg>รีเฟรชข้อมูล</button></div></header>
       <p id="connectionStatus" class="callout small" role="status" aria-live="polite">กำลังโหลดข้อมูลจาก Google Sheets…</p>
       <div id="pendingBanner" class="warning" role="status" hidden><p id="pendingMessage"></p><button id="retryWrite" type="button">ลองคำขอเดิมอีกครั้ง</button></div>
       <main id="main" class="stack" tabindex="-1"></main>
